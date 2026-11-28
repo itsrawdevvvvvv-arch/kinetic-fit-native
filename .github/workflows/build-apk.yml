@@ -30,9 +30,9 @@ jobs:
           gradle assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
-            grep -nE "^(e: |.*error:|.*Error:|FAILURE|\* What went wrong|.*Could not |.*Execution failed|.*Unresolved|.*AAPT|.*Android resource|> )" build.log | head -30 | while IFS= read -r line; do
-              echo "::error::${line:0:900}"
-            done
+            { grep -E "^e: |^w: .*error|error:" build.log | head -25; sed -n '/What went wrong/,/Try:/p' build.log | head -25; } > errors.txt
+            msg=$(head -c 3500 errors.txt | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+            echo "::error title=GradleErrors::$msg"
           fi
           exit $code
 
