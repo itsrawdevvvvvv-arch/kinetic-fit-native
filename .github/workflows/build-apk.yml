@@ -24,7 +24,17 @@ jobs:
           gradle-version: '8.7'
 
       - name: Assemble Pure-Native Debug APK (Android 9+)
-        run: gradle assembleDebug
+        id: assemble
+        run: |
+          set +e
+          gradle assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            grep -nE "^(e: |.*error:|.*Error:|FAILURE|\* What went wrong|.*Could not |.*Execution failed|.*Unresolved|.*AAPT|.*Android resource|> )" build.log | head -30 | while IFS= read -r line; do
+              echo "::error::${line:0:900}"
+            done
+          fi
+          exit $code
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
