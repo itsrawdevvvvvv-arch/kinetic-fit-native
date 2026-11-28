@@ -5,6 +5,9 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,3 +44,12 @@ jobs:
         with:
           name: KineticFit-Native-Android9-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK as GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk KineticFit-debug.apk
+          gh release create "build-${{ github.run_number }}" KineticFit-debug.apk \
+            --title "Kinetic Fit debug build #${{ github.run_number }}" \
+            --notes "Debug APK (Android 9+) built from ${{ github.sha }}"
