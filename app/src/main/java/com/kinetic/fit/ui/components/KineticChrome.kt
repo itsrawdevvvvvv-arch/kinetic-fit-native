@@ -77,89 +77,40 @@ fun DynamicPill(
     onQuickDrink: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val pillWidth by animateDpAsState(
-        targetValue = if (expanded) 346.dp else 132.dp,
-        animationSpec = motionSpring(animSpeed, curve),
-        label = "pillW"
-    )
-    val pillHeight by animateDpAsState(
-        targetValue = if (expanded) 70.dp else 34.dp,
-        animationSpec = motionSpring(animSpeed, curve),
-        label = "pillH"
-    )
-    val pillRadius by animateDpAsState(
-        targetValue = if (expanded) 32.dp else 20.dp,
-        animationSpec = motionSpring(animSpeed, curve),
-        label = "pillR"
-    )
-    val idleAlpha by animateFloatAsState(
-        targetValue = if (expanded) 0f else 1f,
-        animationSpec = motionTween(220, animSpeed),
-        label = "idleA"
-    )
-    val expAlpha by animateFloatAsState(
-        targetValue = if (expanded) 1f else 0f,
-        animationSpec = motionTween(280, animSpeed),
-        label = "expA"
-    )
-    val expScale by animateFloatAsState(
-        targetValue = if (expanded) 1f else 0.88f,
-        animationSpec = motionSpring(animSpeed, curve),
-        label = "expS"
-    )
+    val pillW by animateDpAsState(if (expanded) 346.dp else 132.dp, motionSpring(animSpeed, curve), label = "pW")
+    val pillH by animateDpAsState(if (expanded) 70.dp else 32.dp, motionSpring(animSpeed, curve), label = "pH")
+    val pillR by animateDpAsState(if (expanded) 32.dp else 20.dp, motionSpring(animSpeed, curve), label = "pR")
+    val idleA by animateFloatAsState(if (expanded) 0f else 1f, motionTween(220, animSpeed), label = "iA")
+    val expA by animateFloatAsState(if (expanded) 1f else 0f, motionTween(280, animSpeed), label = "eA")
+    val expS by animateFloatAsState(if (expanded) 1f else 0.88f, motionSpring(animSpeed, curve), label = "eS")
 
     Box(
         modifier = modifier
-            .width(pillWidth)
-            .height(pillHeight)
-            .clip(RoundedCornerShape(pillRadius))
-            .background(Color(0xFF060606))
-            .border(1.dp, Color.White.copy(alpha = if (expanded) 0.16f else 0.1f), RoundedCornerShape(pillRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onToggle
-            ),
+            .width(pillW)
+            .height(pillH)
+            .clip(RoundedCornerShape(pillR))
+            .background(Color(0xFF0A0A0C))
+            .border(1.dp, Color.White.copy(alpha = if (expanded) 0.16f else 0.10f), RoundedCornerShape(pillR))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onToggle),
         contentAlignment = Alignment.Center
     ) {
         Row(
-            modifier = Modifier
-                .alpha(idleAlpha)
-                .padding(horizontal = 12.dp),
+            modifier = Modifier.alpha(idleA).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(palette.bright)
-            )
-            Text(
-                text = idleText,
-                color = KineticColors.InkLightMuted,
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.1.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(palette.bright))
+            Text(idleText, color = KineticColors.Muted, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp, maxLines = 1)
         }
 
-        if (expAlpha > 0.02f) {
+        if (expA > 0.02f) {
             Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(expAlpha)
-                    .scale(expScale)
-                    .padding(horizontal = 14.dp),
+                modifier = Modifier.fillMaxSize().alpha(expA).scale(expS).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                    modifier = Modifier.size(38.dp).clip(RoundedCornerShape(14.dp))
                         .background(Brush.linearGradient(listOf(KineticColors.WaterTop, KineticColors.WaterDeep))),
                     contentAlignment = Alignment.Center
                 ) {
@@ -170,32 +121,17 @@ fun DynamicPill(
                             cubicTo(size.width * 0.15f, size.height * 0.92f, size.width * 0.1f, size.height * 0.55f, size.width * 0.5f, size.height * 0.1f)
                             close()
                         }
-                        drawPath(p, color = KineticColors.InkDark)
+                        drawPath(p, color = Color.Black)
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Hydration Reminder",
-                        color = KineticColors.InkLight,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = "$remainingWaterMl ml left today",
-                        color = KineticColors.InkLightMuted,
-                        fontSize = 11.sp,
-                        maxLines = 1
-                    )
+                    Text("Hydration Reminder", color = KineticColors.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text("$remainingWaterMl ml left today", color = KineticColors.Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(KineticColors.Cream)
-                        .clickable(onClick = onQuickDrink)
-                        .padding(horizontal = 13.dp, vertical = 8.dp)
+                    modifier = Modifier.clip(CircleShape).background(KineticColors.White).clickable(onClick = onQuickDrink).padding(horizontal = 13.dp, vertical = 8.dp)
                 ) {
-                    Text("+250 ml", color = KineticColors.InkDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("+250 ml", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -210,12 +146,7 @@ fun FluidDock(
     onSelect: (AppTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf(
-        AppTab.STEPS to "Steps",
-        AppTab.TRAIN to "Train",
-        AppTab.WATER to "Water",
-        AppTab.SETTINGS to "Settings"
-    )
+    val tabs = listOf(AppTab.HOME to "Home", AppTab.TRAIN to "Train", AppTab.WATER to "Water", AppTab.SETTINGS to "Settings")
     val activeIdx = tabs.indexOfFirst { it.first == activeTab }.coerceAtLeast(0)
     var stretching by remember { mutableStateOf(false) }
 
@@ -225,39 +156,24 @@ fun FluidDock(
         stretching = false
     }
 
-    val scaleX by animateFloatAsState(
-        targetValue = if (stretching) 1.15f else 1f,
-        animationSpec = motionSpring(animSpeed, curve),
-        label = "dockStretchX"
-    )
-    val scaleY by animateFloatAsState(
-        targetValue = if (stretching) 0.88f else 1f,
-        animationSpec = motionSpring(animSpeed, curve),
-        label = "dockStretchY"
-    )
+    val scaleX by animateFloatAsState(if (stretching) 1.15f else 1f, motionSpring(animSpeed, curve), label = "dSX")
+    val scaleY by animateFloatAsState(if (stretching) 0.88f else 1f, motionSpring(animSpeed, curve), label = "dSY")
 
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(66.dp)
-                .clip(RoundedCornerShape(34.dp))
-                .background(Color(0xE8141414))
-                .border(1.dp, Color.White.copy(alpha = 0.11f), RoundedCornerShape(34.dp))
-                .padding(6.dp)
+                .height(64.dp)
+                .clip(RoundedCornerShape(32.dp))
+                .background(Color(0xEB121214))
+                .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(32.dp))
+                .padding(5.dp)
         ) {
             val slotW = maxWidth / 4
-            val indicatorOffset by animateDpAsState(
-                targetValue = slotW * activeIdx,
-                animationSpec = motionSpring(animSpeed, curve),
-                label = "dockX"
-            )
+            val indicatorOffset by animateDpAsState(slotW * activeIdx, motionSpring(animSpeed, curve), label = "dX")
 
             Box(
                 modifier = Modifier
@@ -265,34 +181,26 @@ fun FluidDock(
                     .width(slotW)
                     .fillMaxHeight()
                     .scale(scaleX = scaleX, scaleY = scaleY)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(KineticColors.Cream)
+                    .clip(RoundedCornerShape(27.dp))
+                    .background(KineticColors.CardDark3)
             )
 
             Row(modifier = Modifier.fillMaxSize()) {
                 tabs.forEach { (tab, label) ->
                     val selected = tab == activeTab
-                    val tint = if (selected) KineticColors.InkDark else KineticColors.InkLightMuted
+                    val tint = if (selected) KineticColors.White else KineticColors.Muted
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .clip(RoundedCornerShape(28.dp))
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { onSelect(tab) },
+                            .clip(RoundedCornerShape(27.dp))
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(tab) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        DockIcon(tab = tab, tint = tint, active = selected)
+                        DockIcon(tab, tint, selected)
                         Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = label,
-                            color = tint,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Text(label, color = tint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -304,12 +212,11 @@ fun FluidDock(
 private fun DockIcon(tab: AppTab, tint: Color, active: Boolean) {
     Canvas(modifier = Modifier.size(if (active) 21.dp else 19.dp)) {
         val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-        val w = size.width
-        val h = size.height
+        val w = size.width; val h = size.height
         when (tab) {
-            AppTab.STEPS -> {
-                drawOval(tint, topLeft = Offset(w * 0.14f, h * 0.14f), size = Size(w * 0.28f, h * 0.56f), style = stroke)
-                drawOval(tint, topLeft = Offset(w * 0.56f, h * 0.30f), size = Size(w * 0.28f, h * 0.56f), style = stroke)
+            AppTab.HOME -> {
+                drawOval(tint, Offset(w * 0.14f, h * 0.14f), Size(w * 0.28f, h * 0.56f), style = stroke)
+                drawOval(tint, Offset(w * 0.56f, h * 0.30f), Size(w * 0.28f, h * 0.56f), style = stroke)
             }
             AppTab.TRAIN -> {
                 drawRoundRect(tint, Offset(w * 0.08f, h * 0.20f), Size(w * 0.18f, h * 0.60f), CornerRadius(4f, 4f), style = stroke)
@@ -326,46 +233,55 @@ private fun DockIcon(tab: AppTab, tint: Color, active: Boolean) {
                 drawPath(p, color = tint, style = stroke)
             }
             AppTab.SETTINGS -> {
-                drawCircle(tint, radius = w * 0.17f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
-                drawCircle(tint, radius = w * 0.38f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                drawCircle(tint, w * 0.17f, Offset(w * 0.5f, h * 0.5f), style = stroke)
+                drawCircle(tint, w * 0.38f, Offset(w * 0.5f, h * 0.5f), style = stroke)
             }
         }
     }
 }
 
 @Composable
-fun JellySwitch(
-    checked: Boolean,
-    palette: AccentPalette,
-    animSpeed: Float,
-    curve: MotionCurveId,
-    onToggle: () -> Unit
-) {
-    val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 22.dp else 0.dp,
-        animationSpec = motionSpring(animSpeed, curve),
-        label = "switchX"
-    )
+fun JellySwitch(checked: Boolean, animSpeed: Float, curve: MotionCurveId, onToggle: () -> Unit) {
+    val thumbOffset by animateDpAsState(if (checked) 22.dp else 0.dp, motionSpring(animSpeed, curve), label = "swX")
     Box(
         modifier = Modifier
-            .width(52.dp)
-            .height(30.dp)
+            .width(52.dp).height(30.dp)
             .clip(CircleShape)
-            .background(if (checked) KineticColors.InkDark else KineticColors.Cream3)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onToggle
-            )
+            .background(if (checked) KineticColors.White else KineticColors.CardDark3)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onToggle)
             .padding(3.dp)
     ) {
         Box(
-            modifier = Modifier
-                .offset(x = thumbOffset)
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(if (checked) palette.bright else Color.White)
+            modifier = Modifier.offset(x = thumbOffset).size(24.dp).clip(CircleShape).background(if (checked) Color.Black else Color.White)
         )
+    }
+}
+
+@Composable
+fun ScrollEdgeScrims(showTop: Boolean, showBottom: Boolean) {
+    val topA by animateFloatAsState(if (showTop) 1f else 0f, motionTween(240, 1f), label = "topFade")
+    val botA by animateFloatAsState(if (showBottom) 1f else 0f, motionTween(240, 1f), label = "botFade")
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (topA > 0.01f) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(44.dp)
+                    .alpha(topA)
+                    .background(Brush.verticalGradient(listOf(Color(0xF0000000), Color(0x88000000), Color.Transparent)))
+            )
+        }
+        if (botA > 0.01f) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(106.dp)
+                    .alpha(botA)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB8000000), Color(0xF8000000))))
+            )
+        }
     }
 }
 
@@ -385,154 +301,117 @@ fun FullScreenRestOverlay(
 ) {
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(motionTween(280, animSpeed)) + scaleIn(initialScale = 1.06f, animationSpec = motionTween(320, animSpeed)),
-        exit = fadeOut(motionTween(240, animSpeed)) + scaleOut(targetScale = 1.04f, animationSpec = motionTween(240, animSpeed))
+        enter = fadeIn(motionTween(260, animSpeed)) + scaleIn(initialScale = 1.05f, animationSpec = motionTween(300, animSpeed)),
+        exit = fadeOut(motionTween(220, animSpeed)) + scaleOut(targetScale = 1.04f, animationSpec = motionTween(220, animSpeed))
     ) {
         val secs = ceil(remainingSec.coerceAtLeast(0f)).toInt()
         val timeFormatted = String.format("%02d:%02d", secs / 60, secs % 60)
+        val breathe = 0.94f + 0.14f * ((sin(simTime * 2.1f) + 1f) / 2f)
 
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF211D1B), Color(0xFF101010), Color(0xFF080808))
-                    )
-                )
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 22.dp, vertical = 28.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .background(Brush.verticalGradient(listOf(Color(0xFF141416), Color(0xFF060607), Color(0xFF000000))))
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.07f))
-                        .padding(horizontal = 14.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(palette.bright))
-                    Text(
-                        text = "VERNIER REST TIMER",
-                        color = palette.bright,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.8.sp
-                    )
-                }
-                Spacer(modifier = Modifier.height(14.dp))
-                Text(
-                    text = nextLabel,
-                    color = KineticColors.InkLightMuted,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
+            // Breathing halo behind countdown
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val center = Offset(size.width / 2f, size.height * 0.36f)
+                drawCircle(
+                    brush = Brush.radialGradient(listOf(Color(0x1CFFFFFF), Color(0x06FFFFFF), Color.Transparent), center, 340f * breathe),
+                    radius = 340f * breathe,
+                    center = center
                 )
             }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = timeFormatted,
-                    color = KineticColors.InkLight,
-                    fontSize = 80.sp,
-                    fontWeight = FontWeight.ExtraLight,
-                    letterSpacing = (-2).sp
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "TARGET ${totalSec.toInt()} SEC",
-                    color = KineticColors.InkLightMuted,
-                    fontSize = 12.sp,
-                    letterSpacing = 1.5.sp
-                )
-                Spacer(modifier = Modifier.height(22.dp))
+            Column(
+                modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(
+                        modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 14.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(palette.bright))
+                        Text("VERNIER REST TIMER", color = palette.bright, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                    }
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(nextLabel, color = KineticColors.Muted, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(116.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(Color(0xFF171615))
-                        .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(26.dp))
-                ) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val w = size.width
-                        val h = size.height
-                        val frac = (remainingSec / totalSec.coerceAtLeast(1f)).coerceIn(0f, 1f)
-                        val fillW = w * frac
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    val pulseScale = if (secs in 1..5) 1f + 0.05f * abs(sin(simTime * 5f)) else 1f
+                    Text(
+                        text = timeFormatted,
+                        color = KineticColors.White,
+                        fontSize = 82.sp,
+                        fontWeight = FontWeight.ExtraLight,
+                        letterSpacing = (-2).sp,
+                        modifier = Modifier.scale(pulseScale)
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("TARGET ${totalSec.toInt()} SEC", color = KineticColors.Muted, fontSize = 12.sp, letterSpacing = 1.5.sp)
+                    Spacer(modifier = Modifier.height(22.dp))
 
-                        val wavePath = Path().apply {
-                            moveTo(0f, h)
-                            lineTo(0f, h * 0.24f)
-                            var x = 0f
-                            while (x <= fillW) {
-                                val wy = h * 0.28f + sin(x * 0.025f + simTime * 4.2f) * 8f
-                                lineTo(x, wy)
-                                x += 14f
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(116.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(Color(0xFF141416))
+                            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(26.dp))
+                    ) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val w = size.width; val h = size.height
+                            val frac = (remainingSec / totalSec.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                            val fillW = w * frac
+
+                            val wavePath = Path().apply {
+                                moveTo(0f, h); lineTo(0f, h * 0.24f)
+                                var x = 0f
+                                while (x <= fillW) { lineTo(x, h * 0.28f + sin(x * 0.025f + simTime * 4.2f) * 8f); x += 14f }
+                                lineTo(fillW, h); close()
                             }
-                            lineTo(fillW, h)
-                            close()
-                        }
-                        drawPath(
-                            path = wavePath,
-                            brush = Brush.horizontalGradient(listOf(palette.deep.copy(alpha = 0.55f), palette.accent.copy(alpha = 0.55f)))
-                        )
+                            drawPath(wavePath, Brush.horizontalGradient(listOf(palette.deep.copy(alpha = 0.6f), palette.accent.copy(alpha = 0.42f))))
 
-                        val pxPerSec = 42f
-                        val offset = (remainingSec * pxPerSec) % pxPerSec
-                        val centerX = w / 2f
-                        val step = pxPerSec / 4f
-                        var gx = -pxPerSec
-                        while (gx < w + pxPerSec) {
-                            val drawX = gx + offset
-                            val tickIdx = (gx / step).toInt()
-                            val isMajor = tickIdx % 4 == 0
-                            val alpha = (1f - abs(drawX - centerX) / (w * 0.55f)).coerceIn(0.12f, 1f)
-                            val tickH = if (isMajor) h * 0.56f else h * 0.28f
-                            drawLine(
-                                color = KineticColors.InkLight.copy(alpha = if (isMajor) alpha else alpha * 0.45f),
-                                start = Offset(drawX, h - 14f),
-                                end = Offset(drawX, h - 14f - tickH),
-                                strokeWidth = if (isMajor) 3.2f else 1.8f,
-                                cap = StrokeCap.Round
-                            )
-                            gx += step
+                            val pxPerSec = 42f
+                            val offset = (remainingSec * pxPerSec) % pxPerSec
+                            val centerX = w / 2f
+                            val step = pxPerSec / 4f
+                            var gx = -pxPerSec
+                            while (gx < w + pxPerSec) {
+                                val drawX = gx + offset
+                                val isMajor = (gx / step).toInt() % 4 == 0
+                                val alpha = (1f - abs(drawX - centerX) / (w * 0.55f)).coerceIn(0.12f, 1f)
+                                val tickH = if (isMajor) h * 0.56f else h * 0.28f
+                                drawLine(
+                                    color = KineticColors.White.copy(alpha = if (isMajor) alpha else alpha * 0.45f),
+                                    start = Offset(drawX, h - 14f),
+                                    end = Offset(drawX, h - 14f - tickH),
+                                    strokeWidth = if (isMajor) 3.2f else 1.8f,
+                                    cap = StrokeCap.Round
+                                )
+                                gx += step
+                            }
+                            drawLine(Color.White, Offset(centerX, 12f), Offset(centerX, h - 12f), strokeWidth = 4.2f, cap = StrokeCap.Round)
                         }
-
-                        drawLine(
-                            color = Color(0xFFF5F2EB),
-                            start = Offset(centerX, 12f),
-                            end = Offset(centerX, h - 12f),
-                            strokeWidth = 4.2f,
-                            cap = StrokeCap.Round
-                        )
                     }
                 }
-            }
 
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    RestControlPill(text = "−15s", modifier = Modifier.weight(1f)) { onAdjust(-15f) }
-                    RestControlPill(text = if (paused) "Resume" else "Pause", modifier = Modifier.weight(1f), onClick = onTogglePause)
-                    RestControlPill(text = "+15s", modifier = Modifier.weight(1f)) { onAdjust(15f) }
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(CircleShape)
-                        .background(KineticColors.Cream)
-                        .clickable(onClick = onSkip)
-                        .padding(vertical = 17.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Skip Rest & Continue",
-                        color = KineticColors.InkDark,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        RestControlPill("−15s", Modifier.weight(1f)) { onAdjust(-15f) }
+                        RestControlPill(if (paused) "Resume" else "Pause", Modifier.weight(1f), onTogglePause)
+                        RestControlPill("+15s", Modifier.weight(1f)) { onAdjust(15f) }
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxWidth().clip(CircleShape).background(KineticColors.White).clickable(onClick = onSkip).padding(vertical = 17.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Skip Rest & Continue", color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
@@ -544,12 +423,12 @@ private fun RestControlPill(text: String, modifier: Modifier = Modifier, onClick
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF222120))
+            .background(Color(0xFF1E1E21))
             .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, color = KineticColors.InkLight, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = KineticColors.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }

@@ -12,12 +12,27 @@ android {
         applicationId = "com.kinetic.fit"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
+    }
+
+    // Fixed signing key so every build installs as an UPDATE over the previous one.
+    // CI decodes the keystore from GitHub secrets into app/signing/release.jks.
+    val ksFile = file("signing/release.jks")
+    signingConfigs {
+        if (ksFile.exists()) {
+            create("kinetic") {
+                storeFile = ksFile
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (ksFile.exists()) signingConfig = signingConfigs.getByName("kinetic")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -27,6 +42,7 @@ android {
         }
         debug {
             isDebuggable = true
+            if (ksFile.exists()) signingConfig = signingConfigs.getByName("kinetic")
         }
     }
 

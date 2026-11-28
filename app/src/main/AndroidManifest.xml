@@ -6,7 +6,9 @@
     <application
         android:allowBackup="true"
         android:hardwareAccelerated="true"
-        android:label="KINETIC"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="STRIDE"
         android:supportsRtl="true"
         android:theme="@style/Theme.KineticFit">
         <activity

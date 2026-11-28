@@ -4,10 +4,9 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class AppTab { STEPS, TRAIN, WATER, SETTINGS }
-enum class HeroMode { DIAL, AURA }
+enum class AppTab { HOME, TRAIN, WATER, SETTINGS }
 enum class TrainMode { LIST, WORKOUT, EDIT }
-enum class AccentThemeId { ESPRESSO, SAGE, CLAY, GLACIER }
+enum class AccentThemeId { MONO, SAGE, CLAY, GLACIER }
 enum class MotionCurveId { BOUNCY, SILKY, SNAPPY }
 
 data class ExerciseSet(
@@ -33,17 +32,52 @@ data class WorkoutRoutine(
     val exercises: List<ExerciseItem>
 )
 
+data class WorkoutBlock(
+    val isSuperset: Boolean,
+    val label: String,
+    val letter: String,
+    val items: List<ExerciseItem>
+)
+
+fun buildWorkoutBlocks(routine: WorkoutRoutine): List<WorkoutBlock> {
+    val blocks = mutableListOf<WorkoutBlock>()
+    val seen = mutableSetOf<String>()
+    var singleIdx = 1
+    routine.exercises.forEach { ex ->
+        if (seen.contains(ex.id)) return@forEach
+        if (ex.superset.isNotBlank()) {
+            val partners = routine.exercises.filter { it.superset == ex.superset }
+            partners.forEach { seen.add(it.id) }
+            val lt = ex.superset.removePrefix("SS-")
+            blocks.add(
+                WorkoutBlock(
+                    isSuperset = partners.size > 1,
+                    label = if (partners.size > 1) "SUPERSET $lt" else "${lt}1",
+                    letter = lt,
+                    items = partners
+                )
+            )
+        } else {
+            seen.add(ex.id)
+            blocks.add(WorkoutBlock(false, "EX ${singleIdx++}", "", listOf(ex)))
+        }
+    }
+    return blocks
+}
+
+fun isBlockCompleted(block: WorkoutBlock): Boolean =
+    block.items.isNotEmpty() && block.items.all { ex -> ex.sets.isNotEmpty() && ex.sets.all { it.done } }
+
 data class AppState(
-    val tab: AppTab = AppTab.STEPS,
-    val heroMode: HeroMode = HeroMode.DIAL,
+    val tab: AppTab = AppTab.HOME,
     val trainMode: TrainMode = TrainMode.LIST,
     val activeRoutineId: String = "rt-push",
-    val profileName: String = "Aarav",
-    val profileTagline: String = "Daily Kinetic",
+    val activeBlockIdx: Int = 0,
+    val profileName: String = "rawdev",
     val profilePhotoPath: String? = null,
     val animSpeed: Float = 1.0f,
     val curve: MotionCurveId = MotionCurveId.BOUNCY,
-    val theme: AccentThemeId = AccentThemeId.ESPRESSO,
+    val theme: AccentThemeId = AccentThemeId.MONO,
     val soundEnabled: Boolean = true,
     val hapticEnabled: Boolean = true,
     val unit: String = "kg",
@@ -52,8 +86,6 @@ data class AppState(
     val stepCount: Int = 6420,
     val weekSteps: List<Int> = listOf(7200, 8950, 6100, 10400, 7800, 8120, 6420),
     val walking: Boolean = false,
-    val auraOrbX: Float = 0.30f,
-    val auraOrbY: Float = -0.25f,
     val waterMl: Int = 1250,
     val waterHistory: List<Int> = listOf(250, 500, 250, 250),
     val waterReminderOn: Boolean = true,
@@ -105,7 +137,6 @@ object StateStorage {
         try {
             val root = JSONObject().apply {
                 put("profileName", s.profileName)
-                put("profileTagline", s.profileTagline)
                 put("profilePhotoPath", s.profilePhotoPath ?: "")
                 put("animSpeed", s.animSpeed.toDouble())
                 put("curve", s.curve.name)
@@ -116,8 +147,6 @@ object StateStorage {
                 put("stepGoal", s.stepGoal)
                 put("waterGoal", s.waterGoal)
                 put("stepCount", s.stepCount)
-                put("auraOrbX", s.auraOrbX.toDouble())
-                put("auraOrbY", s.auraOrbY.toDouble())
                 put("waterMl", s.waterMl)
                 put("waterReminderOn", s.waterReminderOn)
                 put("waterReminderMins", s.waterReminderMins)
@@ -152,17 +181,13 @@ object StateStorage {
                     }
                 })
             }
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(KEY, root.toString())
-                .apply()
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, root.toString()).apply()
         } catch (_: Exception) {}
     }
 
     fun load(context: Context): AppState {
         return try {
-            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
-                ?: return AppState()
+            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return AppState()
             val o = JSONObject(raw)
             val rArr = o.optJSONArray("routines")
             val routines = mutableListOf<WorkoutRoutine>()
@@ -177,59 +202,31 @@ object StateStorage {
                         val sets = mutableListOf<ExerciseSet>()
                         for (k in 0 until sArr.length()) {
                             val so = sArr.getJSONObject(k)
-                            sets.add(
-                                ExerciseSet(
-                                    id = so.optString("id", "s-$k"),
-                                    reps = so.optInt("reps", 10),
-                                    weight = so.optDouble("weight", 20.0).toFloat(),
-                                    done = so.optBoolean("done", false)
-                                )
-                            )
+                            sets.add(ExerciseSet(so.optString("id", "s-$k"), so.optInt("reps", 10), so.optDouble("weight", 20.0).toFloat(), so.optBoolean("done", false)))
                         }
-                        exList.add(
-                            ExerciseItem(
-                                id = eo.optString("id", "ex-$j"),
-                                name = eo.optString("name", "Exercise"),
-                                muscle = eo.optString("muscle", "Strength"),
-                                superset = eo.optString("superset", ""),
-                                restSec = eo.optInt("restSec", 60),
-                                sets = sets
-                            )
-                        )
+                        exList.add(ExerciseItem(eo.optString("id", "ex-$j"), eo.optString("name", "Exercise"), eo.optString("muscle", "Strength"), eo.optString("superset", ""), eo.optInt("restSec", 60), sets))
                     }
-                    routines.add(
-                        WorkoutRoutine(
-                            id = ro.optString("id", "rt-$i"),
-                            name = ro.optString("name", "Routine"),
-                            focus = ro.optString("focus", "Custom Split"),
-                            exercises = exList
-                        )
-                    )
+                    routines.add(WorkoutRoutine(ro.optString("id", "rt-$i"), ro.optString("name", "Routine"), ro.optString("focus", "Custom Split"), exList))
                 }
             }
             val photoPath = o.optString("profilePhotoPath", "").ifBlank { null }
             AppState(
-                profileName = o.optString("profileName", "Aarav"),
-                profileTagline = o.optString("profileTagline", "Daily Kinetic"),
+                profileName = o.optString("profileName", "rawdev"),
                 profilePhotoPath = photoPath,
                 animSpeed = o.optDouble("animSpeed", 1.0).toFloat().coerceIn(0.3f, 2.0f),
                 curve = runCatching { MotionCurveId.valueOf(o.optString("curve", "BOUNCY")) }.getOrDefault(MotionCurveId.BOUNCY),
-                theme = runCatching { AccentThemeId.valueOf(o.optString("theme", "ESPRESSO")) }.getOrDefault(AccentThemeId.ESPRESSO),
+                theme = runCatching { AccentThemeId.valueOf(o.optString("theme", "MONO")) }.getOrDefault(AccentThemeId.MONO),
                 soundEnabled = o.optBoolean("soundEnabled", true),
                 hapticEnabled = o.optBoolean("hapticEnabled", true),
                 unit = o.optString("unit", "kg"),
                 stepGoal = o.optInt("stepGoal", 10000),
                 waterGoal = o.optInt("waterGoal", 2500),
                 stepCount = o.optInt("stepCount", 6420),
-                auraOrbX = o.optDouble("auraOrbX", 0.30).toFloat(),
-                auraOrbY = o.optDouble("auraOrbY", -0.25).toFloat(),
                 waterMl = o.optInt("waterMl", 1250),
                 waterReminderOn = o.optBoolean("waterReminderOn", true),
                 waterReminderMins = o.optInt("waterReminderMins", 45),
                 routines = if (routines.isNotEmpty()) routines else defaultRoutines()
             )
-        } catch (_: Exception) {
-            AppState()
-        }
+        } catch (_: Exception) { AppState() }
     }
 }

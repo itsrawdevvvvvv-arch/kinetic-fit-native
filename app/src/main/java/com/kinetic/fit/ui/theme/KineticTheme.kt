@@ -11,70 +11,33 @@ import com.kinetic.fit.model.AccentThemeId
 import com.kinetic.fit.model.MotionCurveId
 
 object KineticColors {
-    val BgDark = Color(0xFF141414)
-    val BgDarkElev = Color(0xFF1E1E1E)
-    val BgDarkPill = Color(0xFF262626)
-    val Cream = Color(0xFFEBE7DF)
-    val Cream2 = Color(0xFFDFDAD0)
-    val Cream3 = Color(0xFFD3CDC2)
-    val InkDark = Color(0xFF161616)
-    val InkDarkMuted = Color(0xFF6B665F)
-    val InkLight = Color(0xFFF4F1EA)
-    val InkLightMuted = Color(0xFF8E8982)
-    val WaterTop = Color(0xFFA9D2D8)
-    val WaterMid = Color(0xFF6B99A1)
+    val BgBlack = Color(0xFF000000)
+    val CardDark = Color(0xFF141416)
+    val CardDark2 = Color(0xFF1E1E21)
+    val CardDark3 = Color(0xFF2C2C2E)
+    val White = Color(0xFFFFFFFF)
+    val Muted = Color(0xFF8E8E93)
+    val SubtleBorder = Color(0x14FFFFFF)
+    val WaterTop = Color(0xFFBDE3E8)
+    val WaterMid = Color(0xFF7CAEB7)
     val WaterDeep = Color(0xFF314F54)
 }
 
-data class AccentPalette(
-    val accent: Color,
-    val bright: Color,
-    val deep: Color,
-    val glow: Color
-)
+data class AccentPalette(val accent: Color, val bright: Color, val deep: Color, val glow: Color)
 
 fun paletteFor(id: AccentThemeId): AccentPalette = when (id) {
-    AccentThemeId.ESPRESSO -> AccentPalette(
-        accent = Color(0xFFA08276),
-        bright = Color(0xFFC8AEA2),
-        deep = Color(0xFF5C463E),
-        glow = Color(0x52A08276)
-    )
-    AccentThemeId.SAGE -> AccentPalette(
-        accent = Color(0xFF7E9E89),
-        bright = Color(0xFFA8C4B1),
-        deep = Color(0xFF455F4E),
-        glow = Color(0x527E9E89)
-    )
-    AccentThemeId.CLAY -> AccentPalette(
-        accent = Color(0xFFC68366),
-        bright = Color(0xFFDFAA92),
-        deep = Color(0xFF7C4732),
-        glow = Color(0x52C68366)
-    )
-    AccentThemeId.GLACIER -> AccentPalette(
-        accent = Color(0xFF7FA3B0),
-        bright = Color(0xFFAAC9D4),
-        deep = Color(0xFF3E5E6A),
-        glow = Color(0x527FA3B0)
-    )
+    AccentThemeId.MONO -> AccentPalette(Color(0xFFD1D1D6), Color(0xFFFFFFFF), Color(0xFF3A3A3C), Color(0x2BFFFFFF))
+    AccentThemeId.SAGE -> AccentPalette(Color(0xFF8FB99D), Color(0xFFB6DBC2), Color(0xFF3B5946), Color(0x3D8FB99D))
+    AccentThemeId.CLAY -> AccentPalette(Color(0xFFD4947A), Color(0xFFF0BBA5), Color(0xFF6E3F2E), Color(0x3DD4947A))
+    AccentThemeId.GLACIER -> AccentPalette(Color(0xFF8CB7C7), Color(0xFFB9DDE8), Color(0xFF35535E), Color(0x3D8CB7C7))
 }
 
 fun <T> motionSpring(speed: Float, curve: MotionCurveId): AnimationSpec<T> {
     val s = speed.coerceIn(0.3f, 2.0f)
     return when (curve) {
-        MotionCurveId.BOUNCY -> spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = 280f * s * s
-        )
-        MotionCurveId.SILKY -> spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = 240f * s * s
-        )
-        MotionCurveId.SNAPPY -> spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = 460f * s * s
-        )
+        MotionCurveId.BOUNCY -> spring(Spring.DampingRatioMediumBouncy, 280f * s * s)
+        MotionCurveId.SILKY -> spring(Spring.DampingRatioNoBouncy, 240f * s * s)
+        MotionCurveId.SNAPPY -> spring(Spring.DampingRatioLowBouncy, 460f * s * s)
     }
 }
 

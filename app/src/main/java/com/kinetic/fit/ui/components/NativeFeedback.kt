@@ -8,9 +8,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 
 class NativeFeedback(private val context: Context) {
-    private val toneGen: ToneGenerator? = runCatching {
-        ToneGenerator(AudioManager.STREAM_SYSTEM, 35)
-    }.getOrNull()
+    private val toneGen: ToneGenerator? = runCatching { ToneGenerator(AudioManager.STREAM_SYSTEM, 35) }.getOrNull()
 
     fun vibrate(enabled: Boolean, ms: Long = 16L) {
         if (!enabled) return
@@ -25,17 +23,7 @@ class NativeFeedback(private val context: Context) {
         } catch (_: Exception) {}
     }
 
-    fun playClick(enabled: Boolean) {
-        if (!enabled) return
-        runCatching { toneGen?.startTone(ToneGenerator.TONE_PROP_BEEP, 28) }
-    }
-
-    fun playComplete(enabled: Boolean) {
-        if (!enabled) return
-        runCatching { toneGen?.startTone(ToneGenerator.TONE_PROP_ACK, 70) }
-    }
-
-    fun release() {
-        runCatching { toneGen?.release() }
-    }
+    fun playClick(enabled: Boolean) { if (enabled) runCatching { toneGen?.startTone(ToneGenerator.TONE_PROP_BEEP, 28) } }
+    fun playComplete(enabled: Boolean) { if (enabled) runCatching { toneGen?.startTone(ToneGenerator.TONE_PROP_ACK, 70) } }
+    fun release() { runCatching { toneGen?.release() } }
 }
