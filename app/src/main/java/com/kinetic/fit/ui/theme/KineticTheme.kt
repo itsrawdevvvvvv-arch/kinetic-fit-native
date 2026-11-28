@@ -1,6 +1,7 @@
 package com.kinetic.fit.ui.theme
 
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -77,7 +78,7 @@ fun <T> motionSpring(speed: Float, curve: MotionCurveId): AnimationSpec<T> {
     }
 }
 
-fun <T> motionTween(baseMs: Int, speed: Float): AnimationSpec<T> {
+fun <T> motionTween(baseMs: Int, speed: Float): FiniteAnimationSpec<T> {
     val dur = (baseMs / speed.coerceIn(0.3f, 2.0f)).toInt().coerceIn(80, 1400)
     return tween(durationMillis = dur, easing = FastOutSlowInEasing)
 }
